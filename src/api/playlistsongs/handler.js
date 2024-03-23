@@ -12,7 +12,7 @@ class PlaylistSongsHandler {
 
   postPlaylistSongsHandler(request, h) {
     try {
-      this._validator.validatePlaylistPayload(request.payload);
+      this._validator.validatePlaylistSongPayload(request.payload);
       const { playlistId, userId } = request.payload;
 
       const playlistsongId = this._service.addSongsPlaylist({ playlistId, userId });

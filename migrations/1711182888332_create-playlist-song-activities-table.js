@@ -8,15 +8,15 @@ exports.up = (pgm) => {
       type: 'VARCHAR(50)',
       primaryKey: true,
     },
-    playlistId: {
+    playlist_id: {
       type: 'TEXT',
       notNull: true,
     },
-    songId: {
+    song_id: {
       type: 'TEXT',
       notNull: true,
     },
-    userId: {
+    user_id: {
       type: 'TEXT',
       notNull: true,
     },

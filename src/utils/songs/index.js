@@ -2,16 +2,16 @@ const mapDBToModel = ({
   id,
   title,
   year,
-  genre,
   performer,
+  genre,
   duration,
   albumId,
 }) => ({
   id,
   title,
   year,
-  genre,
   performer,
+  genre,
   duration,
   albumId,
 });

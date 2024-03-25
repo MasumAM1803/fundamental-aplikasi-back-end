@@ -14,7 +14,6 @@ exports.up = (pgm) => {
     },
     owner: {
       type: 'TEXT',
-      notNull: true,
     },
   });
 };

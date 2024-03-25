@@ -16,11 +16,11 @@ exports.up = (pgm) => {
       type: 'INTEGER',
       notNull: true,
     },
-    genre: {
+    performer: {
       type: 'TEXT',
       notNull: true,
     },
-    performer: {
+    genre: {
       type: 'TEXT',
       notNull: true,
     },
@@ -30,7 +30,6 @@ exports.up = (pgm) => {
     },
     album_id: {
       type: 'TEXT',
-      notNull: true,
     },
   });
 };

@@ -1,13 +1,13 @@
 const InvariantError = require('../../exceptions/InvariantError');
-const { MusicPayloadSchema } = require('./schema');
+const { AlbumPayloadSchema } = require('./schema');
 
-const MusicsValidator = {
-  validateMusicPayload: (payload) => {
-    const validationResult = MusicPayloadSchema.validate(payload);
+const AlbumsValidator = {
+  validateAlbumPayload: (payload) => {
+    const validationResult = AlbumPayloadSchema.validate(payload);
     if (validationResult.error) {
       throw new InvariantError(validationResult.error.message);
     }
   },
 };
 
-module.exports = MusicsValidator;
+module.exports = AlbumsValidator;

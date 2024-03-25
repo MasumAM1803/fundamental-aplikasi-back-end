@@ -10,12 +10,12 @@ class PlaylistSongsHandler {
     this.deletePlaylistSongsHandler = this.deletePlaylistSongsHandler.bind(this);
   }
 
-  postPlaylistSongsHandler(request, h) {
+  async postPlaylistSongsHandler(request, h) {
     try {
       this._validator.validatePlaylistSongPayload(request.payload);
       const { playlistId, userId } = request.payload;
 
-      const playlistsongId = this._service.addSongsPlaylist({ playlistId, userId });
+      const playlistsongId = await this._service.addSongsPlaylist({ playlistId, userId });
 
       const response = h.response({
         status: 'success',
@@ -47,8 +47,8 @@ class PlaylistSongsHandler {
     }
   }
 
-  getPlaylistSongsHandler() {
-    const playlistsongs = this._service.getSongsPlaylist();
+  async getPlaylistSongsHandler() {
+    const playlistsongs = await this._service.getSongsPlaylist();
     return {
       status: 'success',
       data: {
@@ -57,10 +57,10 @@ class PlaylistSongsHandler {
     };
   }
 
-  deletePlaylistSongsHandler(request, h) {
+  async deletePlaylistSongsHandler(request, h) {
     try {
       const { id } = request.params;
-      this._service.deleteSongsPlaylist(id);
+      await this._service.deleteSongsPlaylist(id);
 
       return {
         status: 'success',

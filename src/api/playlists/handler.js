@@ -10,12 +10,12 @@ class PlaylistsHandler {
     this.deletePlaylistByIdHandler = this.deletePlaylistByIdHandler.bind(this);
   }
 
-  postPlaylistHandler(request, h) {
+  async postPlaylistHandler(request, h) {
     try {
       this._validator.validatePlaylistPayload(request.payload);
       const { name = 'unnamed', owner } = request.payload;
 
-      const playlistId = this._service.addPlaylist({ name, owner });
+      const playlistId = await this._service.addPlaylist({ name, owner });
 
       const response = h.response({
         status: 'success',
@@ -47,8 +47,8 @@ class PlaylistsHandler {
     }
   }
 
-  getPlaylistsHandler() {
-    const playlists = this._service.getPlaylists();
+  async getPlaylistsHandler() {
+    const playlists = await this._service.getPlaylists();
     return {
       status: 'success',
       data: {
@@ -57,10 +57,10 @@ class PlaylistsHandler {
     };
   }
 
-  deletePlaylistByIdHandler(request, h) {
+  async deletePlaylistByIdHandler(request, h) {
     try {
       const { id } = request.params;
-      this._service.deletePlaylistById(id);
+      await this._service.deletePlaylistById(id);
 
       return {
         status: 'success',

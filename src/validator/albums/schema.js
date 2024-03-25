@@ -1,8 +1,8 @@
 const Joi = require('joi');
 
-const MusicPayloadSchema = Joi.object({
+const AlbumPayloadSchema = Joi.object({
   name: Joi.string().required(),
   year: Joi.number().required(),
 });
 
-module.exports = { MusicPayloadSchema };
+module.exports = { AlbumPayloadSchema };

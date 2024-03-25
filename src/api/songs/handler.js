@@ -12,25 +12,24 @@ class MusicsHandler {
     this.deleteSongByIdHandler = this.deleteSongByIdHandler.bind(this);
   }
 
-  postSongHandler(request, h) {
+  async postSongHandler(request, h) {
     try {
       this._validator.validateMusicPayload(request.payload);
       const {
         title,
         year,
-        genre,
         performer,
+        genre,
         duration,
         albumId,
       } = request.payload;
 
-      const songId = this._service.addSong({
-        title, year, genre, performer, duration, albumId,
+      const songId = await this._service.addSong({
+        title, year, performer, genre, duration, albumId,
       });
 
       const response = h.response({
         status: 'success',
-        message: 'Lagu berhasil ditambahkan',
         data: {
           songId,
         },
@@ -58,8 +57,8 @@ class MusicsHandler {
     }
   }
 
-  getSongsHandler() {
-    const allsong = this._service.getSongs();
+  async getSongsHandler() {
+    const allsong = await this._service.getSongs();
     return {
       status: 'success',
       data: {
@@ -72,10 +71,10 @@ class MusicsHandler {
     };
   }
 
-  getSongByIdHandler(request, h) {
+  async getSongByIdHandler(request, h) {
     try {
       const { id } = request.params;
-      const song = this._service.getSongById(id);
+      const song = await this._service.getSongById(id);
       return {
         status: 'success',
         data: {
@@ -103,12 +102,12 @@ class MusicsHandler {
     }
   }
 
-  putSongByIdHandler(request, h) {
+  async putSongByIdHandler(request, h) {
     try {
       this._validator.validateMusicPayload(request.payload);
       const { id } = request.params;
 
-      this._service.editSongById(id, request.payload);
+      await this._service.editSongById(id, request.payload);
 
       return {
         status: 'success',
@@ -135,10 +134,10 @@ class MusicsHandler {
     }
   }
 
-  deleteSongByIdHandler(request, h) {
+  async deleteSongByIdHandler(request, h) {
     try {
       const { id } = request.params;
-      this._service.deleteSongById(id);
+      await this._service.deleteSongById(id);
 
       return {
         status: 'success',

@@ -5,12 +5,12 @@ const Jwt = require('@hapi/jwt');
 
 // songs
 const songs = require('./api/songs');
-const SongsService = require('./services/inMemory/SongsService');
+const SongsService = require('./services/postgres/SongsService');
 const SongsValidator = require('./validator/songs');
 
 // albums
 const albums = require('./api/albums');
-const AlbumsService = require('./services/inMemory/AlbumsService');
+const AlbumsService = require('./services/postgres/AlbumsService');
 const AlbumsValidator = require('./validator/albums');
 
 // playlists

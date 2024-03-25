@@ -10,11 +10,9 @@ exports.up = (pgm) => {
     },
     playlist_id: {
       type: 'TEXT',
-      notNull: true,
     },
     user_id: {
       type: 'TEXT',
-      notNull: true,
     },
   });
 };

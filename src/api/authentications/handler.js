@@ -8,8 +8,8 @@ class AuthenticationsHandler {
     this._validator = validator;
 
     this.postAuthenticationHandler = this.postAuthenticationHandler.bind(this);
-    this.putAuthenticationByIdHandler = this.putAuthenticationByIdHandler.bind(this);
-    this.deleteAuthenticationByIdHandler = this.deleteAuthenticationByIdHandler.bind(this);
+    this.putAuthenticationHandler = this.putAuthenticationHandler.bind(this);
+    this.deleteAuthenticationHandler = this.deleteAuthenticationHandler.bind(this);
   }
 
   async postAuthenticationHandler(request, h) {
@@ -49,13 +49,13 @@ class AuthenticationsHandler {
         status: 'error',
         message: 'Maaf, terjadi kegagalan pada server kami.',
       });
-      response.code(500);
+      response.code(401);
       console.error(error);
       return response;
     }
   }
 
-  async putAuthenticationByIdHandler(request, h) {
+  async putAuthenticationHandler(request, h) {
     try {
       this._validator.validatePutAuthenticationPayload(request.payload);
 
@@ -92,7 +92,7 @@ class AuthenticationsHandler {
     }
   }
 
-  async deleteAuthenticationByIdHandler(request, h) {
+  async deleteAuthenticationHandler(request, h) {
     try {
       this._validator.validateDeleteAuthenticationPayload(request.payload);
 

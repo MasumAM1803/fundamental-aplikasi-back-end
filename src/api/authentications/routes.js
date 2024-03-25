@@ -6,13 +6,13 @@ const routes = (handler) => [
   },
   {
     method: 'PUT',
-    path: '/authentications/{id}',
-    handler: handler.putAuthenticationByIdHandler,
+    path: '/authentications',
+    handler: handler.putAuthenticationHandler,
   },
   {
     method: 'DELETE',
-    path: '/authentications/{id}',
-    handler: handler.deleteAuthenticationByIdHandler,
+    path: '/authentications',
+    handler: handler.deleteAuthenticationHandler,
   },
 ];
 

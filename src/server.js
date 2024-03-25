@@ -5,12 +5,12 @@ const Jwt = require('@hapi/jwt');
 
 // songs
 const songs = require('./api/songs');
-const SongsService = require('./services/postgres/SongsService');
+const SongsService = require('./services/inMemory/SongsService');
 const SongsValidator = require('./validator/songs');
 
 // albums
 const albums = require('./api/albums');
-const AlbumsService = require('./services/postgres/AlbumsService');
+const AlbumsService = require('./services/inMemory/AlbumsService');
 const AlbumsValidator = require('./validator/albums');
 
 // playlists
@@ -91,7 +91,8 @@ const init = async () => {
     {
       plugin: authentications,
       options: {
-        service: authenticationsService,
+        authenticationsService,
+        usersService,
         tokenManager: TokenManager,
         validator: AuthenticationsValidator,
       },

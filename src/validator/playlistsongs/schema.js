@@ -1,8 +1,7 @@
 const Joi = require('joi');
 
 const PlaylistSongsPayloadSchema = Joi.object({
-  playlistId: Joi.string().required(),
-  // userId: Joi.string(),
+  songId: Joi.string().required(),
 });
 
 module.exports = { PlaylistSongsPayloadSchema };

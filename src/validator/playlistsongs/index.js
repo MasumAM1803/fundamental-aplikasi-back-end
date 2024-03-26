@@ -1,9 +1,9 @@
 const InvariantError = require('../../exceptions/InvariantError');
-const { PlaylistSongPayloadSchema } = require('./schema');
+const { PlaylistSongsPayloadSchema } = require('./schema');
 
 const PlaylistSongsValidator = {
   validatePlaylistSongPayload: (payload) => {
-    const validationResult = PlaylistSongPayloadSchema.validate(payload);
+    const validationResult = PlaylistSongsPayloadSchema.validate(payload);
     if (validationResult.error) {
       throw new InvariantError(validationResult.error.message);
     }

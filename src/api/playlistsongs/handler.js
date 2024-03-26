@@ -13,9 +13,14 @@ class PlaylistSongsHandler {
   async postPlaylistSongsHandler(request, h) {
     try {
       this._validator.validatePlaylistSongPayload(request.payload);
-      const { playlistId, userId } = request.payload;
 
-      const playlistsongId = await this._service.addSongsPlaylist({ playlistId, userId });
+      const { songId } = request.payload;
+      const { id: playlistId } = request.params;
+      const { id: credentialId } = request.auth.credentials;
+
+      await this._service.verifyPlaylistAccess(playlistId, credentialId);
+
+      const playlistsongId = await this._service.addSongsPlaylist({ playlistId, songId });
 
       const response = h.response({
         status: 'success',
@@ -47,8 +52,15 @@ class PlaylistSongsHandler {
     }
   }
 
-  async getPlaylistSongsHandler() {
-    const playlistsongs = await this._service.getSongsPlaylist();
+  async getPlaylistSongsHandler(request) {
+    const { id: playlistId } = request.params;
+    const { id: credentialId } = request.auth.credentials;
+    // console.log(playlistId);
+    // console.log(credentialId);
+
+    await this._service.verifyPlaylistAccess(playlistId, credentialId);
+
+    const playlistsongs = await this._service.getSongsPlaylist(playlistId);
     return {
       status: 'success',
       data: {
@@ -59,8 +71,13 @@ class PlaylistSongsHandler {
 
   async deletePlaylistSongsHandler(request, h) {
     try {
-      const { id } = request.params;
-      await this._service.deleteSongsPlaylist(id);
+      const { songId } = request.payload;
+      const { id: playlistId } = request.params;
+      const { id: credentialId } = request.auth.credentials;
+
+      await this._service.verifyPlaylistAccess(playlistId, credentialId);
+
+      await this._service.deleteSongsPlaylist(songId);
 
       return {
         status: 'success',

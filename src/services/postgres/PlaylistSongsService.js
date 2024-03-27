@@ -10,9 +10,7 @@ class PlaylistSongsService {
     this._pool = new Pool();
   }
 
-  async addSongsPlaylist({
-    playlistId, songId,
-  }) {
+  async addSongsPlaylist({ playlistId, songId }) {
     const checkSongInDatabase = await this.verifySongInDatabase(songId);
     if (!checkSongInDatabase) {
       throw new NotFoundError('Song tidak ditemukan didalam Database');
@@ -78,10 +76,10 @@ class PlaylistSongsService {
     }
   }
 
-  async verifyPlaylistOwner(id, owner) {
+  async verifyPlaylistOwner(playlistId, owner) {
     const query = {
       text: 'SELECT id, owner FROM playlists WHERE id = $1',
-      values: [id],
+      values: [playlistId],
     };
     const result = await this._pool.query(query);
 

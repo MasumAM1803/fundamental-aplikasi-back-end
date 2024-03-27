@@ -61,9 +61,27 @@ class PlaylistsService {
     }
   }
 
-  async verifyPlaylistOwner(owner) {
+  async verifyPlaylistOwner(playlistId, owner) {
     const query = {
-      text: 'SELECT * FROM playlists WHERE owner = $1',
+      text: 'SELECT id, owner FROM playlists WHERE id = $1',
+      values: [playlistId],
+    };
+    const result = await this._pool.query(query);
+
+    if (!result.rows.length) {
+      throw new NotFoundError('Resource yang Anda minta tidak ditemukan');
+    }
+
+    const playlist = result.rows[0];
+
+    if (playlist.owner !== owner) {
+      throw new AuthorizationError('Anda tidak berhak mengakses resource ini');
+    }
+  }
+
+  async verifyAllPlaylistOwner(owner) {
+    const query = {
+      text: 'SELECT id, owner FROM playlists WHERE owner = $1',
       values: [owner],
     };
     const result = await this._pool.query(query);

@@ -52,7 +52,7 @@ class PlaylistsHandler {
   async getPlaylistsHandler(request) {
     const { id: credentialId } = request.auth.credentials;
 
-    await this._service.verifyPlaylistOwner(credentialId);
+    await this._service.verifyAllPlaylistOwner(credentialId);
 
     const allplaylist = await this._service.getPlaylists(credentialId);
     return {
@@ -69,11 +69,11 @@ class PlaylistsHandler {
 
   async deletePlaylistByIdHandler(request, h) {
     try {
-      const { id } = request.params;
+      const { id: playlistId } = request.params;
       const { id: credentialId } = request.auth.credentials;
-      await this._service.verifyPlaylistOwner(credentialId);
+      await this._service.verifyPlaylistOwner(playlistId, credentialId);
 
-      await this._service.deletePlaylistById(id);
+      await this._service.deletePlaylistById(playlistId);
 
       return {
         status: 'success',

@@ -18,16 +18,17 @@ class PlaylistSongsHandler {
       const { id: playlistId } = request.params;
       const { id: credentialId } = request.auth.credentials;
 
-      await this._service.verifyPlaylistAccess(playlistId, credentialId);
+      await this._service.verifyPlaylistOwner(playlistId, credentialId);
 
-      const playlistsongId = await this._service.addSongsPlaylist({ playlistId, songId });
+      // const playlistsongId = await this._service.addSongsPlaylist({ playlistId, songId });
+      await this._service.addSongsPlaylist({ playlistId, songId });
 
       const response = h.response({
         status: 'success',
         message: 'Song berhasil ditambahkan kedalam Playlist',
-        data: {
-          playlistsongId,
-        },
+        // data: {
+        //   playlistsongId,
+        // },
       });
       response.code(201);
       return response;
@@ -55,10 +56,8 @@ class PlaylistSongsHandler {
   async getPlaylistSongsHandler(request) {
     const { id: playlistId } = request.params;
     const { id: credentialId } = request.auth.credentials;
-    // console.log(playlistId);
-    // console.log(credentialId);
 
-    await this._service.verifyPlaylistAccess(playlistId, credentialId);
+    await this._service.verifyPlaylistOwner(playlistId, credentialId);
 
     const playlistsongs = await this._service.getSongsPlaylist(playlistId);
     return {
@@ -75,7 +74,7 @@ class PlaylistSongsHandler {
       const { id: playlistId } = request.params;
       const { id: credentialId } = request.auth.credentials;
 
-      await this._service.verifyPlaylistAccess(playlistId, credentialId);
+      await this._service.verifyPlaylistOwner(playlistId, credentialId);
 
       await this._service.deleteSongsPlaylist(songId);
 

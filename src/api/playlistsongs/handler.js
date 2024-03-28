@@ -20,15 +20,11 @@ class PlaylistSongsHandler {
 
       await this._service.verifyPlaylistOwner(playlistId, credentialId);
 
-      // const playlistsongId = await this._service.addSongsPlaylist({ playlistId, songId });
       await this._service.addSongsPlaylist({ playlistId, songId });
 
       const response = h.response({
         status: 'success',
         message: 'Song berhasil ditambahkan kedalam Playlist',
-        // data: {
-        //   playlistsongId,
-        // },
       });
       response.code(201);
       return response;
@@ -59,12 +55,10 @@ class PlaylistSongsHandler {
 
     await this._service.verifyPlaylistOwner(playlistId, credentialId);
 
-    const playlistsongs = await this._service.getSongsPlaylist(playlistId);
+    const playlist = await this._service.getSongsPlaylist(playlistId);
     return {
       status: 'success',
-      data: {
-        playlistsongs,
-      },
+      data: playlist,
     };
   }
 

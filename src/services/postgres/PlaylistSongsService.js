@@ -2,8 +2,8 @@ const { Pool } = require('pg');
 const { nanoid } = require('nanoid');
 const InvariantError = require('../../exceptions/InvariantError');
 const NotFoundError = require('../../exceptions/NotFoundError');
-const { mapDBToModel } = require('../../utils/playlistsongs');
 const AuthorizationError = require('../../exceptions/AuthorizationError');
+const { mapDBToModel } = require('../../utils/playlistsongs');
 
 class PlaylistSongsService {
   constructor() {
@@ -34,23 +34,26 @@ class PlaylistSongsService {
 
   async getSongsPlaylist(playlistId) {
     const queryPlaylist = {
-      text: `SELECT playlists.id, playlists.name, users.username FROM playlists
-            LEFT JOIN users on playlists.owner = users.id
-            WHERE playlists.id = $1`,
+      text: `SELECT p.id, p.name, u.username FROM playlists AS p
+            LEFT JOIN users AS u ON p.owner = u.id
+            WHERE p.id = $1`,
       values: [playlistId],
     };
     const querySong = {
-      text: `SELECT songs.id, songs.title, songs.performer FROM playlist_songs
-            JOIN songs on playlist_songs.song_id = songs.id
-            WHERE playlist_id = $1`,
+      text: `SELECT s.id, s.title, s.performer FROM playlist_songs AS ps
+            JOIN songs AS s ON ps.song_id = s.id
+            WHERE ps.playlist_id = $1`,
       values: [playlistId],
     };
 
     const resultPlaylist = await this._pool.query(queryPlaylist);
     const resultSongs = await this._pool.query(querySong);
-    // return resultPlaylist.rows.map(mapDBToModel);
+
+    if (!resultPlaylist.rows.length && !resultSongs.rows.length) {
+      throw new NotFoundError('Playlist tidak ditemukan');
+    }
+
     return mapDBToModel(resultPlaylist.rows[0], resultSongs.rows);
-    // return resultPlaylist.rows[0];
   }
 
   async deleteSongsPlaylist(songId) {
@@ -81,14 +84,13 @@ class PlaylistSongsService {
       text: 'SELECT id, owner FROM playlists WHERE id = $1',
       values: [playlistId],
     };
-    const result = await this._pool.query(query);
 
+    const result = await this._pool.query(query);
     if (!result.rows.length) {
       throw new NotFoundError('Playlist tidak ditemukan');
     }
 
     const playlist = result.rows[0];
-
     if (playlist.owner !== owner) {
       throw new AuthorizationError('Anda tidak berhak mengakses resource ini');
     }

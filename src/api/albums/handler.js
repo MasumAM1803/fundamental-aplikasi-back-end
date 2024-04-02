@@ -10,6 +10,7 @@ class MusicsHandler {
     this.getAlbumByIdHandler = this.getAlbumByIdHandler.bind(this);
     this.putAlbumByIdHandler = this.putAlbumByIdHandler.bind(this);
     this.deleteAlbumByIdHandler = this.deleteAlbumByIdHandler.bind(this);
+    this.postUploadImageHandler = this.postUploadImageHandler.bind(this);
   }
 
   async postAlbumHandler(request, h) {
@@ -130,6 +131,42 @@ class MusicsHandler {
         status: 'success',
         message: 'Album berhasil dihapus',
       };
+    } catch (error) {
+      if (error instanceof ClientError) {
+        const response = h.response({
+          status: 'fail',
+          message: error.message,
+        });
+        response.code(error.statusCode);
+        return response;
+      }
+
+      // Server ERROR!
+      const response = h.response({
+        status: 'error',
+        message: 'Maaf, terjadi kegagalan pada server kami.',
+      });
+      response.code(500);
+      console.error(error);
+      return response;
+    }
+  }
+
+  async postUploadImageHandler(request, h) {
+    try {
+      const { data } = request.payload;
+      this._validator.validateImageHeaders(data.hapi.headers);
+
+      const filename = await this._service.writeFile(data, data.hapi);
+
+      const response = h.response({
+        status: 'success',
+        data: {
+          fileLocation: `http://${process.env.HOST}:${process.env.PORT}/albums/file/covers/${filename}`,
+        },
+      });
+      response.code(201);
+      return response;
     } catch (error) {
       if (error instanceof ClientError) {
         const response = h.response({

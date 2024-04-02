@@ -152,7 +152,7 @@ class MusicsHandler {
     }
   }
 
-  async postUploadImageHandler(request, h) {
+  async postUploadCoverHandler(request, h) {
     try {
       const { data } = request.payload;
       this._validator.validateImageHeaders(data.hapi.headers);

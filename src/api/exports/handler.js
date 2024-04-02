@@ -12,8 +12,10 @@ class ExportsHandler {
     try {
       this._validator.validateExportPlaylistsPayload(request.payload);
 
+      const { playlistId } = request.params;
+
       const message = {
-        userId: request.auth.credentials.id,
+        playlistId,
         targetEmail: request.payload.targetEmail,
       };
       await this._service.sendMessage('export:playlists', JSON.stringify(message));

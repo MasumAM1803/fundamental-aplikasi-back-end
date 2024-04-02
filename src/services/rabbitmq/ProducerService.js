@@ -16,4 +16,4 @@ const ProducerService = {
   },
 };
 
-export default ProducerService;
+module.exports = ProducerService;

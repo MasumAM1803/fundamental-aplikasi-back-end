@@ -1,8 +1,9 @@
 const ClientError = require('../../exceptions/ClientError');
 
 class MusicsHandler {
-  constructor(service, validator) {
-    this._service = service;
+  constructor(AlbumsService, StorageService, validator) {
+    this._albumsService = AlbumsService;
+    this._storageService = StorageService;
     this._validator = validator;
 
     this.postAlbumHandler = this.postAlbumHandler.bind(this);
@@ -21,7 +22,7 @@ class MusicsHandler {
       this._validator.validateAlbumPayload(request.payload);
       const { name = 'unnamed', year } = request.payload;
 
-      const albumId = await this._service.addAlbum({ name, year });
+      const albumId = await this._albumsService.addAlbum({ name, year });
 
       const response = h.response({
         status: 'success',
@@ -53,7 +54,7 @@ class MusicsHandler {
   }
 
   async getAlbumsHandler() {
-    const albums = await this._service.getAlbums();
+    const albums = await this._albumsService.getAlbums();
     return {
       status: 'success',
       data: {
@@ -65,7 +66,7 @@ class MusicsHandler {
   async getAlbumByIdHandler(request, h) {
     try {
       const { id } = request.params;
-      const album = await this._service.getAlbumById(id);
+      const album = await this._albumsService.getAlbumById(id);
       return {
         status: 'success',
         data: {
@@ -98,7 +99,7 @@ class MusicsHandler {
       this._validator.validateAlbumPayload(request.payload);
       const { id } = request.params;
 
-      await this._service.editAlbumById(id, request.payload);
+      await this._albumsService.editAlbumById(id, request.payload);
 
       return {
         status: 'success',
@@ -128,7 +129,7 @@ class MusicsHandler {
   async deleteAlbumByIdHandler(request, h) {
     try {
       const { id } = request.params;
-      await this._service.deleteAlbumById(id);
+      await this._albumsService.deleteAlbumById(id);
 
       return {
         status: 'success',
@@ -160,7 +161,7 @@ class MusicsHandler {
       const { data } = request.payload;
       this._validator.validateImageHeaders(data.hapi.headers);
 
-      const filename = await this._service.writeFile(data, data.hapi);
+      const filename = await this._storageService.writeFile(data, data.hapi);
 
       const response = h.response({
         status: 'success',

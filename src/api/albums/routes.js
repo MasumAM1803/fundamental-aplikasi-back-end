@@ -53,7 +53,7 @@ const routes = (handler) => [
     path: '/albums/{id}/likes',
     handler: handler.postLikesAlbumHandler,
     options: {
-      auth: 'openmusic_jwt',
+      auth: 'openmusicapp_jwt',
     },
   },
   {
@@ -66,7 +66,7 @@ const routes = (handler) => [
     path: '/albums/{id}/likes',
     handler: handler.deleteLikesAlbumByIdhandler,
     options: {
-      auth: 'openmusic_jwt',
+      auth: 'openmusicapp_jwt',
     },
   },
 ];

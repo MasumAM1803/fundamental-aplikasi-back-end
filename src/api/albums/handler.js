@@ -10,7 +10,10 @@ class MusicsHandler {
     this.getAlbumByIdHandler = this.getAlbumByIdHandler.bind(this);
     this.putAlbumByIdHandler = this.putAlbumByIdHandler.bind(this);
     this.deleteAlbumByIdHandler = this.deleteAlbumByIdHandler.bind(this);
-    this.postUploadImageHandler = this.postUploadImageHandler.bind(this);
+    this.postUploadCoverHandler = this.postUploadCoverHandler.bind(this);
+    this.postLikesAlbumHandler = this.postLikesAlbumHandler.bind(this);
+    this.getLikesAlbumByIdhandler = this.getLikesAlbumByIdhandler.bind(this);
+    this.deleteLikesAlbumByIdhandler = this.deleteLikesAlbumByIdhandler.bind(this);
   }
 
   async postAlbumHandler(request, h) {
@@ -186,6 +189,49 @@ class MusicsHandler {
       console.error(error);
       return response;
     }
+  }
+
+  async postLikesAlbumHandler(request, h) {
+    const { id } = request.params;
+    const { id: credentialId } = request.auth.credentials;
+
+    // await this._albumsService.checkAlbum(id);
+
+    const like = await this._albumsService.addLikeAndDislikeAlbum(id, credentialId);
+
+    return h.response({
+      status: 'success',
+      message: `Berhasil ${like} Album`,
+    }).code(201);
+  }
+
+  async getLikesAlbumByIdhandler(request, h) {
+    const { id } = request.params;
+    const { likes, source } = await this._albumsService.getLikesAlbumById(id);
+
+    const response = h.response({
+      status: 'success',
+      data: {
+        likes,
+      },
+    });
+
+    response.header('X-Data-Source', source);
+    return response;
+  }
+
+  async deleteLikesAlbumByIdhandler(request, h) {
+    const { id } = request.params;
+    const { id: credentialId } = request.auth.credentials;
+
+    await this._albumsService.checkAlbum(id);
+
+    await this._albumsService.unLikeAlbumById(id, credentialId);
+
+    return h.response({
+      status: 'success',
+      message: 'Album batal disukai',
+    }).code(200);
   }
 }
 

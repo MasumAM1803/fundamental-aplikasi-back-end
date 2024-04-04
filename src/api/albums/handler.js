@@ -1,9 +1,9 @@
 const ClientError = require('../../exceptions/ClientError');
 
 class MusicsHandler {
-  constructor(AlbumsService, StorageService, validator) {
-    this._albumsService = AlbumsService;
-    this._storageService = StorageService;
+  constructor(albumsService, storageService, validator) {
+    this._albumsService = albumsService;
+    this._storageService = storageService;
     this._validator = validator;
 
     this.postAlbumHandler = this.postAlbumHandler.bind(this);

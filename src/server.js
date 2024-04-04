@@ -67,10 +67,9 @@ const init = async () => {
     {
       plugin: albums,
       options: {
-        AlbumsService: albumsService,
-        StorageService: storageService,
+        albumsService,
+        storageService,
         validator: AlbumsValidator,
-        once: true,
       },
     },
     {
@@ -113,7 +112,8 @@ const init = async () => {
     {
       plugin: _exports,
       options: {
-        service: ProducerService,
+        producerService: ProducerService,
+        playlistsService,
         validator: ExportsValidator,
       },
     },

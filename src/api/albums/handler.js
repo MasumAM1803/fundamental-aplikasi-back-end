@@ -67,6 +67,7 @@ class MusicsHandler {
     try {
       const { id } = request.params;
       const album = await this._albumsService.getAlbumById(id);
+
       return {
         status: 'success',
         data: {
@@ -158,16 +159,21 @@ class MusicsHandler {
 
   async postUploadCoverHandler(request, h) {
     try {
-      const { data } = request.payload;
-      this._validator.validateImageHeaders(data.hapi.headers);
+      const { id } = request.params;
+      const { cover } = request.payload;
 
-      const filename = await this._storageService.writeFile(data, data.hapi);
+      await this._albumsService.checkAlbum(id);
+
+      this._validator.validateImageHeaders(cover.hapi.headers);
+
+      const filename = await this._storageService.writeFile(cover, cover.hapi);
+      const fileLocation = `http://${process.env.HOST}:${process.env.PORT}/albums/file/covers/${filename}`;
+
+      await this._albumsService.editAlbumToAddCoverById(id, fileLocation);
 
       const response = h.response({
         status: 'success',
-        data: {
-          fileLocation: `http://${process.env.HOST}:${process.env.PORT}/albums/file/covers/${filename}`,
-        },
+        message: 'Sampul berhasil diunggah',
       });
       response.code(201);
       return response;
@@ -193,46 +199,110 @@ class MusicsHandler {
   }
 
   async postLikesAlbumHandler(request, h) {
-    const { id } = request.params;
-    const { id: credentialId } = request.auth.credentials;
+    try {
+      const { id } = request.params;
+      const { id: credentialId } = request.auth.credentials;
 
-    // await this._albumsService.checkAlbum(id);
+      await this._albumsService.checkAlbum(id);
 
-    const like = await this._albumsService.addLikeAndDislikeAlbum(id, credentialId);
+      const like = await this._albumsService.addLikeAndDislikeAlbum(id, credentialId);
 
-    return h.response({
-      status: 'success',
-      message: `Berhasil ${like} Album`,
-    }).code(201);
+      const response = h.response({
+        status: 'success',
+        message: `Berhasil ${like} Album`,
+      });
+      response.code(201);
+      return response;
+    } catch (error) {
+      if (error instanceof ClientError) {
+        const response = h.response({
+          status: 'fail',
+          message: error.message,
+        });
+        response.code(error.statusCode);
+        return response;
+      }
+
+      // Server ERROR!
+      const response = h.response({
+        status: 'error',
+        message: 'Maaf, terjadi kegagalan pada server kami.',
+      });
+      response.code(500);
+      console.error(error);
+      return response;
+    }
   }
 
   async getLikesAlbumByIdhandler(request, h) {
-    const { id } = request.params;
-    const { likes, source } = await this._albumsService.getLikesAlbumById(id);
+    try {
+      const { id } = request.params;
+      const { likes, source } = await this._albumsService.getLikesAlbumById(id);
 
-    const response = h.response({
-      status: 'success',
-      data: {
-        likes,
-      },
-    });
+      const response = h.response({
+        status: 'success',
+        data: {
+          likes,
+        },
+      });
 
-    response.header('X-Data-Source', source);
-    return response;
+      response.header('X-Data-Source', source);
+      return response;
+    } catch (error) {
+      if (error instanceof ClientError) {
+        const response = h.response({
+          status: 'fail',
+          message: error.message,
+        });
+        response.code(error.statusCode);
+        return response;
+      }
+
+      // Server ERROR!
+      const response = h.response({
+        status: 'error',
+        message: 'Maaf, terjadi kegagalan pada server kami.',
+      });
+      response.code(500);
+      console.error(error);
+      return response;
+    }
   }
 
   async deleteLikesAlbumByIdhandler(request, h) {
-    const { id } = request.params;
-    const { id: credentialId } = request.auth.credentials;
+    try {
+      const { id } = request.params;
+      const { id: credentialId } = request.auth.credentials;
 
-    await this._albumsService.checkAlbum(id);
+      await this._albumsService.checkAlbum(id);
 
-    await this._albumsService.unLikeAlbumById(id, credentialId);
+      await this._albumsService.unLikeAlbumById(id, credentialId);
 
-    return h.response({
-      status: 'success',
-      message: 'Album batal disukai',
-    }).code(200);
+      const response = h.response({
+        status: 'success',
+        message: 'Album batal disukai',
+      });
+      response.code(200);
+      return response;
+    } catch (error) {
+      if (error instanceof ClientError) {
+        const response = h.response({
+          status: 'fail',
+          message: error.message,
+        });
+        response.code(error.statusCode);
+        return response;
+      }
+
+      // Server ERROR!
+      const response = h.response({
+        status: 'error',
+        message: 'Maaf, terjadi kegagalan pada server kami.',
+      });
+      response.code(500);
+      console.error(error);
+      return response;
+    }
   }
 }
 

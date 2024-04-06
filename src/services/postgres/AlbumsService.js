@@ -2,12 +2,13 @@ const { Pool } = require('pg');
 const { nanoid } = require('nanoid');
 const InvariantError = require('../../exceptions/InvariantError');
 const NotFoundError = require('../../exceptions/NotFoundError');
-const { mapDBToModel } = require('../../utils/albums');
+const { mapAlbumsToModel, mapAlbumToModel, mapTempToModel } = require('../../utils/albums');
 const ClientError = require('../../exceptions/ClientError');
 
 class AlbumsService {
-  constructor() {
+  constructor(cacheService) {
     this._pool = new Pool();
+    this._cacheService = cacheService;
   }
 
   async addAlbum({ name, year }) {
@@ -29,7 +30,7 @@ class AlbumsService {
 
   async getAlbums() {
     const result = await this._pool.query('SELECT * FROM albums');
-    return result.rows.map(mapDBToModel);
+    return result.rows.map(mapAlbumsToModel);
   }
 
   async getAlbumById(id) {
@@ -43,7 +44,7 @@ class AlbumsService {
       throw new NotFoundError('Album tidak ditemukan');
     }
 
-    return result.rows[0];
+    return result.rows.map(mapTempToModel)[0];
   }
 
   async editAlbumById(id, { name, year }) {
@@ -72,9 +73,9 @@ class AlbumsService {
     }
   }
 
-  async CheckAlbum(albumId) {
+  async checkAlbum(albumId) {
     const query = {
-      text: 'SELECT id, owner FROM albums WHERE user_id = $1',
+      text: 'SELECT * FROM albums WHERE id = $1',
       values: [albumId],
     };
     const result = await this._pool.query(query);
@@ -82,6 +83,15 @@ class AlbumsService {
     if (!result.rowCount) {
       throw new NotFoundError('Album yang Anda minta tidak ditemukan');
     }
+  }
+
+  async editAlbumToAddCoverById(id, fileLocation) {
+    const query = {
+      text: 'UPDATE albums SET cover_url = $1 WHERE id = $2',
+      values: [fileLocation, id],
+    };
+
+    await this._pool.query(query);
   }
 
   async addLikeAndDislikeAlbum(albumId, userId) {

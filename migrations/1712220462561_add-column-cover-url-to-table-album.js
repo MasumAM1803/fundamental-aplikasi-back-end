@@ -4,7 +4,7 @@ exports.shorthands = undefined;
 
 exports.up = (pgm) => {
   pgm.addColumn('albums', {
-    coverUrl: {
+    cover_url: {
       type: 'TEXT',
       default: null,
     },
@@ -12,5 +12,5 @@ exports.up = (pgm) => {
 };
 
 exports.down = (pgm) => {
-  pgm.dropColumn('albums', 'coverUrl');
+  pgm.dropColumn('albums', 'cover_url');
 };

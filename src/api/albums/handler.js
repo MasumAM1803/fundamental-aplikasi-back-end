@@ -169,7 +169,7 @@ class MusicsHandler {
       const filename = await this._storageService.writeFile(cover, cover.hapi);
       const fileLocation = `http://${process.env.HOST}:${process.env.PORT}/albums/file/covers/${filename}`;
 
-      await this._albumsService.editAlbumToAddCoverById(id, fileLocation);
+      await this._albumsService.editCoverByAlbumId(id, fileLocation);
 
       const response = h.response({
         status: 'success',

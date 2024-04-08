@@ -21,16 +21,4 @@ const mapAlbumToModel = ({
   coverUrl: cover_url,
 });
 
-const mapTempToModel = ({
-  id,
-  name,
-  year,
-  coverUrl,
-}) => ({
-  id,
-  name,
-  year,
-  coverUrl,
-});
-
-module.exports = { mapAlbumsToModel, mapAlbumToModel, mapTempToModel };
+module.exports = { mapAlbumsToModel, mapAlbumToModel };

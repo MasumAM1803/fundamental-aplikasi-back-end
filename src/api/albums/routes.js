@@ -41,7 +41,7 @@ const routes = (handler) => [
   },
   {
     method: 'GET',
-    path: '/albums/covers/{param*}',
+    path: '/albums/file/covers/{param*}',
     handler: {
       directory: {
         path: path.resolve(__dirname, 'file/covers'),

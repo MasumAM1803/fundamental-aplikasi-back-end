@@ -2,7 +2,7 @@ const { Pool } = require('pg');
 const { nanoid } = require('nanoid');
 const InvariantError = require('../../exceptions/InvariantError');
 const NotFoundError = require('../../exceptions/NotFoundError');
-const { mapAlbumsToModel, mapAlbumToModel, mapTempToModel } = require('../../utils/albums');
+const { mapAlbumsToModel, mapAlbumToModel } = require('../../utils/albums');
 const ClientError = require('../../exceptions/ClientError');
 
 class AlbumsService {
@@ -44,7 +44,7 @@ class AlbumsService {
       throw new NotFoundError('Album tidak ditemukan');
     }
 
-    return result.rows.map(mapTempToModel)[0];
+    return result.rows.map(mapAlbumToModel)[0];
   }
 
   async editAlbumById(id, { name, year }) {
@@ -85,7 +85,7 @@ class AlbumsService {
     }
   }
 
-  async editAlbumToAddCoverById(id, fileLocation) {
+  async editCoverByAlbumId(id, fileLocation) {
     const query = {
       text: 'UPDATE albums SET cover_url = $1 WHERE id = $2',
       values: [fileLocation, id],
@@ -97,15 +97,15 @@ class AlbumsService {
   async addLikeAndDislikeAlbum(albumId, userId) {
     const like = 'like';
 
-    const queryCheckLike = {
+    const queryCheck = {
       text: 'SELECT id FROM user_album_likes WHERE user_id = $1 AND album_id = $2',
       values: [userId, albumId],
     };
 
-    const resultCheckLike = await this._pool.query(queryCheckLike);
+    const { rowCount } = await this._pool.query(queryCheck);
 
-    if (resultCheckLike.rowCount) {
-      throw new ClientError('TIdak dapat menambahkan like');
+    if (rowCount) {
+      throw new ClientError('Gagal like album');
     } else {
       const id = `album-like-${nanoid(16)}`;
 
@@ -134,9 +134,9 @@ class AlbumsService {
         values: [id],
       };
 
-      const result = await this._pool.query(query);
+      const { rowCount } = await this._pool.query(query);
 
-      const likes = result.rowCount;
+      const likes = rowCount;
 
       await this._cacheService.set(`user_album_likes:${id}`, likes);
 
@@ -152,14 +152,14 @@ class AlbumsService {
       values: [userId, albumId],
     };
 
-    const result = await this._pool.query(query);
+    const { rows } = await this._pool.query(query);
 
-    const queryDeleteLike = {
+    const queryDelete = {
       text: 'DELETE FROM user_album_likes WHERE id = $1 RETURNING id',
-      values: [result.rows[0].id],
+      values: [rows[0].id],
     };
 
-    await this._pool.query(queryDeleteLike);
+    await this._pool.query(queryDelete);
     await this._cacheService.delete(`user_album_likes:${albumId}`);
   }
 }
